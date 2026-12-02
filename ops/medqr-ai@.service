@@ -1,0 +1,24 @@
+[Unit]
+Description=MedQR AI clinical simulator on loopback port %i
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/medqr/ai-slots/%i
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=%i
+EnvironmentFile=-%h/.config/medqr/ai.env
+StateDirectory=medqr-ai
+StateDirectoryMode=0700
+ExecStart=/usr/bin/env AI_BUDGET_DIR=${STATE_DIRECTORY} /usr/bin/node --max-old-space-size=320 server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=yes
+UMask=0077
+MemoryMax=512M
+TasksMax=96
+LimitNOFILE=4096
+
+[Install]
+WantedBy=default.target

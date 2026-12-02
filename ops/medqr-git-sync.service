@@ -1,0 +1,9 @@
+[Unit]
+Description=Commit MedQR source changes and push main to GitHub
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/MedQR
+ExecStart=/bin/bash %h/MedQR/ops/autopush.sh
+UMask=0077
+NoNewPrivileges=yes

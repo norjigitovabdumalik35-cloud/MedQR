@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">MedQR AI · Klinik simulyatsiya</title>
+  <meta name="description" content="Virtual bemor bilan suhbat va o‘quv mashg‘uloti natijalarini tahlil qilish." data-i18n-content="description">
+  <link rel="icon" type="image/png" href="../assets/images/medqr-icon.png" sizes="64x64" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#chatTitle" data-i18n="skip">Suhbatga o‘tish</a>
+  <header class="navbar">
+    <div class="navbar-left">
+      <div class="brand">
+        <span class="brand-symbol"><img src="../assets/images/medqr-logo.webp" alt="" /></span>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">MedQR AI</h1>
+          </div>
+          <span class="brand-sub" data-i18n="brandSubtitle">Klinik simulyatsiya • Med-Akson jamoasi</span>
+        </div>
+      </div>
+      <a class="atlas-link" href="../"><span aria-hidden="true">←</span> <span data-i18n="atlas">Anatomiya atlasi</span></a>
+      <select id="languageSelect" class="language-select" aria-label="Til" data-i18n-aria-label="language">
+        <option value="uz" lang="uz" aria-label="O‘zbekcha">UZ</option>
+        <option value="ru" lang="ru" aria-label="Русский">RU</option>
+        <option value="en" lang="en" aria-label="English">EN</option>
+      </select>
+    </div>
+
+    <div class="navbar-actions">
+      <button disabled aria-haspopup="dialog" aria-controls="caseModal" id="btnSelectCase" class="btn btn-outline" type="button" data-i18n="chooseCase">
+        Holat tanlash
+      </button>
+      <button disabled aria-haspopup="dialog" aria-controls="historyModal" id="btnHistory" class="btn btn-outline" type="button" data-i18n="history">
+        Suhbatlar tarixi
+      </button>
+      <button disabled id="btnResetSession" class="btn btn-ghost" type="button" data-i18n="newChat">
+        Yangi suhbat
+      </button>
+      <button aria-haspopup="dialog" aria-controls="mobileEvalDialog" id="btnToggleEvalMobile" class="btn btn-outline mobile-only" type="button">
+        <span><span data-i18n="score">Baho</span> <span id="mobileScoreBadge">0</span>/100</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="globalAlert" class="global-alert hidden" role="alert">
+    <span id="globalAlertText"></span>
+    <button id="btnRetry" type="button" class="btn btn-outline hidden" data-i18n="retry">Qayta urinish</button>
+    <button id="btnCloseAlert" class="alert-close" type="button" aria-label="Yopish" data-i18n-aria-label="close">&times;</button>
+  </div>
+
+  <div id="serviceNotice" class="service-notice" role="status" hidden><span id="modeLabel"></span> <button type="button" id="checkConnection" class="btn btn-outline" data-i18n="checkConnection">Ulanishni tekshirish</button></div>
+  <noscript><p lang="uz">Simulyatsiyani boshlash uchun brauzeringizda JavaScript’ni yoqing.</p><p lang="ru">Включите JavaScript в браузере, чтобы начать симуляцию.</p><p lang="en">Enable JavaScript in your browser to start the simulation.</p></noscript>
+  <main class="workspace">
+    <aside class="sidebar-left">
+      <section class="card patient-card">
+        <div class="card-header">
+          <img src="assets/icons/stethoscope.svg" alt="" class="card-icon" />
+          <h2 data-i18n="patient">Virtual bemor</h2>
+        </div>
+
+        <div class="patient-identity">
+          <img id="patientAvatar" src="assets/patient/patient-male.svg" alt="" class="patient-avatar" />
+          <div class="patient-meta">
+            <h3 id="patientName" data-i18n="loading">Yuklanmoqda…</h3>
+            <p id="patientDemographics" class="muted-text">—</p>
+            <div class="badge-row">
+              <span id="patientSpecialty" class="badge badge-blue">—</span>
+              <span id="patientDifficulty" class="badge badge-light">—</span>
+            </div>
+          </div>
+        </div>
+
+        <details id="caseDetails" class="case-details" open>
+          <summary data-i18n="details">Klinik holat tafsilotlari</summary>
+          <div class="case-brief">
+            <div class="brief-block">
+              <span class="brief-label" data-i18n="clinicalCase">Klinik holat</span>
+              <p id="caseTitle" class="brief-value">—</p>
+            </div>
+            <div class="brief-block">
+              <span class="brief-label" data-i18n="complaint">Qisqacha shikoyat</span>
+              <p id="caseComplaint" class="brief-value">—</p>
+            </div>
+            <div class="brief-block">
+              <span class="brief-label" data-i18n="vitals">Dastlabki ko‘rsatkichlar</span>
+              <p id="caseVitals" class="brief-value vitals-text">—</p>
+            </div>
+          </div>
+        </details>
+
+        <div class="simulation-notice" id="privacyNote" data-i18n="privacy">
+          Suhbat Google Gemini xizmatiga yuboriladi va shu brauzerdan qayta ochish uchun saqlanadi. Faqat o‘quv holatidagi ma’lumotlardan foydalaning.
+        </div>
+      </section>
+    </aside>
+
+    <section class="chat-panel card">
+      <div class="chat-header" id="chatTitle" tabindex="-1">
+        <div class="chat-header-info">
+          <h2 class="chat-title" id="chatHeaderTitle" data-i18n="consultation">Klinik qabul suhbati</h2>
+          <div class="chat-subtitle" id="chatHeaderSub" data-i18n="askAsDoctor">Shifokor rolida savol bering.</div>
+        </div>
+
+        <div id="thinkingIndicator" class="thinking-indicator hidden" role="status">
+          <span id="thinkingText" data-i18n="patientResponding">Bemor javob bermoqda…</span>
+          <span class="thinking-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </div>
+
+        <button disabled id="btnFinishSession" class="btn btn-primary" type="button" data-i18n="finish">
+          Suhbatni yakunlash
+        </button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages" role="log" aria-label="O‘quv suhbati" data-i18n-aria-label="log" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
+
+      <form id="chatForm" class="chat-input-area" autocomplete="off">
+        <div class="input-wrapper">
+          <textarea
+            disabled id="messageInput"
+            rows="1"
+            maxlength="2000"
+            placeholder="Bemorga savol yozing…" data-i18n-placeholder="placeholder"
+            aria-label="Shifokor xabari" data-i18n-aria-label="doctorMessage" aria-describedby="privacyNote"
+          ></textarea>
+          <div class="input-footer">
+            <span id="charCounter" class="char-counter">0 / 2000</span>
+            <span class="input-hint" data-i18n="shortcuts">Enter — yuborish • Shift+Enter — yangi qator</span>
+          </div>
+        </div>
+        <button disabled id="btnSend" class="btn btn-send" type="submit" data-i18n="send">
+          Yuborish
+        </button>
+      </form>
+    </section>
+
+    <aside id="evaluatorPanel" class="sidebar-right">
+      <section class="card eval-card">
+        <div class="card-header eval-header-row">
+          <div class="card-header-left">
+            <img src="assets/icons/clipboard-check.svg" alt="" class="card-icon" />
+            <h2 data-i18n="assessment">Mashg‘ulot bahosi</h2>
+          </div>
+          <button id="btnCloseEvalMobile" class="btn-icon mobile-only" type="button" aria-label="Yopish" data-i18n-aria-label="close">&times;</button>
+        </div>
+
+        <div class="score-overview">
+          <div class="score-circle">
+            <span id="totalScoreValue" class="score-number">0</span>
+            <span class="score-max">/ 100</span>
+          </div>
+          <div class="score-status-text">
+            <span id="scoreLevelLabel" class="score-level" data-i18n="notStarted">Boshlanmagan</span>
+            <span id="evalStatusBadge" class="eval-sync-text" data-i18n="waiting">Kutilmoqda</span>
+          </div>
+        </div>
+
+        <div id="safetyAlertBox" class="safety-alert hidden" role="alert">
+          <img src="assets/icons/shield-alert.svg" alt="" class="safety-icon" />
+          <div>
+            <strong data-i18n="safety">Klinik xavfsizlik ogohlantirishi</strong>
+            <p id="safetyAlertText"></p>
+          </div>
+        </div>
+
+        <div class="criteria-list">
+          <div class="criterion-item">
+            <div class="criterion-head">
+              <span data-i18n="accuracy">Tibbiy to‘g‘rilik</span>
+              <strong><span id="scoreTibbiy">0</span> / 25</strong>
+            </div>
+            <div class="progress-track">
+              <div id="barTibbiy" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="criterion-item">
+            <div class="criterion-head">
+              <span data-i18n="questionRelevance">Savolning o‘rinliligi</span>
+              <strong><span id="scoreSavol">0</span> / 20</strong>
+            </div>
+            <div class="progress-track">
+              <div id="barSavol" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="criterion-item">
+            <div class="criterion-head">
+              <span data-i18n="reasoning">Klinik fikrlash</span>
+              <strong><span id="scoreFikrlash">0</span> / 25</strong>
+            </div>
+            <div class="progress-track">
+              <div id="barFikrlash" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="criterion-item">
+            <div class="criterion-head">
+              <span data-i18n="communication">Muloqot madaniyati</span>
+              <strong><span id="scoreMuloqot">0</span> / 15</strong>
+            </div>
+            <div class="progress-track">
+              <div id="barMuloqot" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="criterion-item">
+            <div class="criterion-head">
+              <span data-i18n="keyInformation">Muhim ma’lumotlarni aniqlash</span>
+              <strong><span id="scoreMalumot">0</span> / 15</strong>
+            </div>
+            <div class="progress-track">
+              <div id="barMalumot" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="eval-feedback-box">
+          <span class="brief-label" data-i18n="latestFeedback">Oxirgi tahlil</span>
+          <p id="evalLastComment" data-i18n="feedbackHint">Savolingiz yuborilgach, mashg‘ulot bahosi shu yerda ko‘rinadi.</p>
+        </div>
+
+        <div id="liveErrorsSection" class="eval-mini-list hidden">
+          <span class="brief-label text-danger" data-i18n="mistakes">Aniqlangan xatolar</span>
+          <ul id="liveErrorsList"></ul>
+        </div>
+
+        <div id="liveStrengthsSection" class="eval-mini-list hidden">
+          <span class="brief-label text-success" data-i18n="strengths">Kuchli tomonlar</span>
+          <ul id="liveStrengthsList"></ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="caseModal" class="modal-dialog modal-lg" aria-labelledby="caseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="caseModalTitle" data-i18n="chooseHeading">Klinik holatni tanlang</h2>
+        <button id="btnCloseCaseModal" class="btn-icon" type="button" aria-label="Yopish" data-i18n-aria-label="close">&times;</button>
+      </div>
+      <p class="modal-desc" data-i18n="caseChangeHint">
+        Yangi holatga o‘tsangiz, avvalgi mashg‘ulotni suhbatlar tarixidan ochishingiz mumkin.
+      </p>
+      <div id="casesGrid" class="cases-grid"></div>
+    </div>
+  </dialog>
+
+  <dialog id="historyModal" class="modal-dialog history-dialog" aria-labelledby="historyTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="historyTitle" data-i18n="historyHeading">Suhbatlar tarixi</h2>
+        <button id="btnCloseHistory" class="btn-icon" type="button" aria-label="Yopish" data-i18n-aria-label="close">&times;</button>
+      </div>
+      <p class="modal-desc" data-i18n="historyHint">Shu brauzerda boshlangan mashg‘ulotlar.</p>
+      <div class="history-content">
+        <p id="historyStatus" class="muted-text" role="status"></p>
+        <button id="btnRetryHistory" class="btn btn-outline" type="button" hidden data-i18n="retry">Qayta urinish</button>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="reportModal" class="modal-dialog modal-xl" aria-labelledby="reportModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="reportModalTitle" data-i18n="reportHeading">Yakuniy klinik baholash natijasi</h2>
+          <p id="reportCaseDiagnosis" class="modal-subtitle"></p>
+        </div>
+        <button id="btnCloseReportModal" class="btn-icon" type="button" aria-label="Yopish" data-i18n-aria-label="close">&times;</button>
+      </div>
+
+      <div id="reportBody" class="report-body"></div>
+
+      <div class="modal-footer">
+        <button id="btnReportRestart" class="btn btn-outline" type="button" data-i18n="restartCase">Shu holatni qayta boshlash</button>
+        <button id="btnReportNewCase" class="btn btn-primary" type="button" data-i18n="chooseNewCase">Yangi klinik holat tanlash</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="mobileEvalDialog" class="modal-dialog eval-dialog" aria-label="Mashg‘ulot bahosi" data-i18n-aria-label="assessment"></dialog>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

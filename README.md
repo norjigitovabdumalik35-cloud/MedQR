@@ -1,6 +1,8 @@
 # MedQR
 
-MedQR tibbiy ta’lim uchun interaktiv anatomik atlas. Talaba mavzuni ochadi, 3D modelni aylantiradi va raqam yoki model sirti orqali tuzilmani tanlaydi. Yurakda 33 ta, bosh miyada 34 ta tuzilma izohlangan. Lotincha atamalar o‘zbekcha va inglizcha nomlar bilan bog‘langan.
+O‘zbekcha · [Русский](README.ru.md) · [English](README.en.md)
+
+MedQR tibbiy ta’lim uchun interaktiv anatomik atlas. Talaba mavzuni ochadi, 3D modelni aylantiradi va raqam yoki model sirti orqali tuzilmani tanlaydi. Yurakda 33 ta, bosh miyada 34 ta tuzilma izohlangan. Menyu, qidiruv va anatomik kartochkalar o‘zbek, rus va ingliz tillarida ishlaydi. Lotincha nomlar barcha tillarda ko‘rsatiladi.
 
 [MedQR atlasini ochish](https://yoqubn.tashmedunitf.uz/MedQr/)
 

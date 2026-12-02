@@ -1,0 +1,19 @@
+[Unit]
+Description=MedQR anatomik atlasi
+
+[Service]
+Type=simple
+RuntimeDirectory=medqr
+ExecStartPre=/usr/sbin/nginx -t -p %t/medqr/ -c %h/.config/medqr/nginx.conf
+ExecStart=/usr/sbin/nginx -p %t/medqr/ -c %h/.config/medqr/nginx.conf -g "daemon off;"
+ExecReload=/usr/sbin/nginx -t -p %t/medqr/ -c %h/.config/medqr/nginx.conf
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGQUIT
+KillMode=mixed
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

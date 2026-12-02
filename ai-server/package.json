@@ -1,0 +1,26 @@
+{
+  "name": "medqr-ai",
+  "version": "1.0.0",
+  "description": "MedQR AI 1.0.0 — Tibbiyot talabalari uchun virtual bemor va mustaqil klinik baholovchi simulyatsiya platformasi (Med-Akson jamoasi)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "medqr-ai",
+    "medical-simulation",
+    "virtual-patient",
+    "clinical-evaluation",
+    "med-akson",
+    "gemini",
+    "uzbek"
+  ],
+  "author": "Med-Akson jamoasi",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "private": true
+}

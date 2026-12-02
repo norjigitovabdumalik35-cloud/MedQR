@@ -1,0 +1,11 @@
+[Unit]
+Description=Check MedQR source changes for GitHub
+
+[Timer]
+OnStartupSec=5s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+Unit=medqr-git-sync.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta data-translate-attrs="content" name="description" content="MedQR bilan yurak va bosh miya anatomiyasini 3D modellarda o‘rganing. MedQR AI klinik simulyatorida virtual bemor bilan suhbatni mashq qiling.">
+  <title data-translate>MedQR · Anatomiya atlasi</title>
+  <link rel="icon" type="image/png" href="assets/images/medqr-icon.png" sizes="64x64">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/anatomy.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="modulepreload" href="js/app.js">
+  <script type="module" src="js/startup.js"></script>
+</head>
+<body>
+  <a data-translate class="skip" href="#main-content">Asosiy tarkibga o‘tish</a>
+  <header class="site-header">
+    <div class="shell header-bar">
+      <a data-translate-attrs="aria-label" class="brand" href="#/" aria-label="MedQR — asosiy menyu">
+        <span class="brand-symbol"><img src="assets/images/medqr-logo.webp" alt=""></span>
+        <span class="brand-word"><img src="assets/images/medqr-logo.webp" alt="MedQR"></span>
+      </a>
+      <nav data-translate-attrs="aria-label" class="topnav" aria-label="Asosiy navigatsiya">
+        <a data-translate id="nav-home" href="#/">Asosiy menyu</a>
+        <button data-translate id="nav-models" type="button">3D modellar</button>
+        <a data-translate-attrs="aria-label" href="ai/" aria-label="MedQR AI — klinik simulyator">MedQR AI</a>
+      </nav>
+      <div class="header-tools">
+        <div class="global-search">
+          <svg class="ui-icon" aria-hidden="true"><use href="assets/icons/interface.svg#search"></use></svg>
+          <input data-translate-attrs="aria-label placeholder" id="global-query" type="search" aria-label="Atlas va klinik simulyatordan qidirish" placeholder="MedQR bo‘ylab qidiring">
+          <kbd aria-hidden="true">/</kbd>
+          <div id="search-results" class="result-menu" hidden></div>
+        </div>
+        <select id="site-language" class="site-language" aria-label="Til" data-translate-attrs="aria-label">
+          <option value="uz" lang="uz" aria-label="O‘zbekcha">UZ</option>
+          <option value="ru" lang="ru" aria-label="Русский">RU</option>
+          <option value="en" lang="en" aria-label="English">EN</option>
+        </select>
+        <button id="demo-account" class="account-trigger" type="button" aria-haspopup="dialog" aria-controls="demo-dialog" hidden>
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          <span id="demo-label">Demo kirish</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" class="shell" tabindex="-1">
+    <noscript>3D atlasdan foydalanish uchun brauzerda JavaScript’ni yoqing. / Включите JavaScript для работы 3D-атласа. / Enable JavaScript to use the 3D atlas.</noscript>
+  </main>
+  <dialog id="demo-dialog" class="account-dialog" aria-labelledby="demo-title" aria-describedby="demo-description">
+    <form method="dialog">
+      <img src="assets/images/medqr-icon.png" width="48" height="48" alt="">
+      <h2 id="demo-title">Demo hisobga kirish</h2>
+      <p id="demo-description">Taqdimot uchun tayyor hisobga bir tugma bilan kiring.</p>
+      <button id="demo-action" class="btn primary" value="change" autofocus>Demo hisob bilan kirish</button>
+      <button id="demo-dismiss" class="btn account-dismiss" value="dismiss">Mehmon bo‘lib davom etish</button>
+    </form>
+  </dialog>
+</body>
+</html>
